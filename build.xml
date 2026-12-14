@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project name="AddrStreetCopier" default="dist" basedir=".">
+
+    <property name="plugin.name" value="AddrStreetCopier"/>
+    <property name="plugin.version" value="1.1.0"/>
+    <property name="plugin.main.version" value="19044"/>
+    <property name="josm.jar" value="${user.home}/.josm-test/josm.jar"/>
+
+    <target name="init">
+        <mkdir dir="build"/>
+        <available file="${josm.jar}" property="josm.jar.present"/>
+    </target>
+
+    <target name="fetch-josm" unless="josm.jar.present">
+        <mkdir dir="${user.home}/.josm-test"/>
+        <get src="https://josm.openstreetmap.de/download/josm-snapshot-19729.jar"
+             dest="${josm.jar}"
+             usetimestamp="true"/>
+    </target>
+
+    <target name="compile" depends="init, fetch-josm">
+        <javac srcdir="src" destdir="build" encoding="UTF-8"
+               source="11" target="11" includeantruntime="false"
+               classpath="${josm.jar}"/>
+    </target>
+
+    <target name="dist" depends="compile">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/${plugin.name}.jar" basedir="build">
+            <manifest>
+                <attribute name="Plugin-Class" value="org.openstreetmap.josm.plugins.addrstreetcopier.AddrStreetCopierPlugin"/>
+                <attribute name="Plugin-Name" value="${plugin.name}"/>
+                <attribute name="Plugin-Version" value="${plugin.version}"/>
+                <attribute name="Plugin-Main-Version" value="${plugin.main.version}"/>
+                <attribute name="Plugin-Description" value="Store the name of the last selected named highway and paste it into addr:street of selected building(s) with Shift+C."/>
+            </manifest>
+        </jar>
+    </target>
+
+    <target name="clean">
+        <delete dir="build"/>
+        <delete dir="dist"/>
+    </target>
+</project>
