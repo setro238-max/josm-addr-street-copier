@@ -12,6 +12,8 @@ import org.openstreetmap.josm.data.osm.DataSet;
 import org.openstreetmap.josm.data.osm.OsmPrimitive;
 import org.openstreetmap.josm.data.osm.Way;
 import org.openstreetmap.josm.data.osm.event.SelectionEventManager;
+import org.openstreetmap.josm.gui.MainApplication;
+import org.openstreetmap.josm.gui.MainMenu;
 import org.openstreetmap.josm.gui.Notification;
 import org.openstreetmap.josm.plugins.Plugin;
 import org.openstreetmap.josm.plugins.PluginInformation;
@@ -27,6 +29,7 @@ public class AddrStreetCopierPlugin extends Plugin implements DataSelectionListe
         super(info);
         SelectionEventManager.getInstance().addSelectionListener(this);
         copyStreetAction = new CopyStreetAction();
+        MainMenu.add(MainApplication.getMenu().moreToolsMenu, copyStreetAction);
     }
 
     @Override
@@ -51,9 +54,9 @@ public class AddrStreetCopierPlugin extends Plugin implements DataSelectionListe
             super(tr("Paste street name into addr:street"),
                     (String) null,
                     tr("Copies the name of the last selected highway into addr:street of the selected building(s)"),
-                    Shortcut.registerShortcut("addrstreetcopier:paste",
+                    Shortcut.registerShortcut("addrstreetcopier:paste_t",
                             tr("Paste street name into addr:street"),
-                            KeyEvent.VK_C, Shortcut.SHIFT),
+                            KeyEvent.VK_T, Shortcut.SHIFT),
                     false,
                     null,
                     false);
