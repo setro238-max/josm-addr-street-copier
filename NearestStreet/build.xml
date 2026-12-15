@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="NearestStreet" default="dist" basedir=".">
+
+    <!-- Override on the command line if your JOSM jar lives elsewhere:
+         ant -Djosm.jar=/path/to/josm-snapshot.jar dist
+         If lib/josm-snapshot.jar is missing and no override is given,
+         the fetch-josm target downloads a snapshot jar automatically. -->
+    <property name="josm.jar" location="${basedir}/lib/josm-snapshot.jar"/>
+    <property name="josm.jar.url" value="https://josm.openstreetmap.de/download/josm-snapshot-19729.jar"/>
+
+    <property name="plugin.name" value="NearestStreet"/>
+    <property name="plugin.version" value="1.0.0"/>
+    <property name="plugin.main.version" value="19729"/>
+    <property name="plugin.description"
+              value="Sets the addr:street tag of selected buildings to the name of the nearest named road (Shift+T)."/>
+
+    <property name="src.dir" location="${basedir}/src"/>
+    <property name="build.dir" location="${basedir}/build"/>
+    <property name="dist.dir" location="${basedir}/dist"/>
+    <property name="plugin.jar" location="${dist.dir}/${plugin.name}.jar"/>
+
+    <target name="init">
+        <available file="${josm.jar}" type="file" property="josm.jar.present"/>
+    </target>
+
+    <target name="fetch-josm" depends="init" unless="josm.jar.present">
+        <mkdir dir="${basedir}/lib"/>
+        <get src="${josm.jar.url}" dest="${josm.jar}" usetimestamp="true"/>
+    </target>
+
+    <target name="compile" depends="init, fetch-josm">
+        <mkdir dir="${build.dir}"/>
+        <javac srcdir="${src.dir}"
+               destdir="${build.dir}"
+               classpath="${josm.jar}"
+               source="11"
+               target="11"
+               encoding="UTF-8"
+               debug="true"
+               includeantruntime="false"/>
+    </target>
+
+    <target name="dist" depends="compile">
+        <mkdir dir="${dist.dir}"/>
+        <copy file="${basedir}/images/neareststreet.png"
+              tofile="${build.dir}/images/neareststreet.png"/>
+        <jar destfile="${plugin.jar}" basedir="${build.dir}">
+            <manifest>
+                <attribute name="Plugin-Class" value="org.openstreetmap.josm.plugin.neareststreet.NearestStreetPlugin"/>
+                <attribute name="Plugin-Name" value="${plugin.name}"/>
+                <attribute name="Plugin-Version" value="${plugin.version}"/>
+                <attribute name="Plugin-Description" value="${plugin.description}"/>
+                <attribute name="Plugin-Main-Version" value="${plugin.main.version}"/>
+                <attribute name="Author" value="NearestStreet contributors"/>
+                <attribute name="Created-By" value="Apache Ant"/>
+            </manifest>
+        </jar>
+        <echo message="Built ${plugin.jar}"/>
+    </target>
+
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+</project>
